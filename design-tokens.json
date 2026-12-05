@@ -1,0 +1,74 @@
+{
+  "name": "Rakta Drishti Clinical Theme",
+  "fonts": {
+    "body": {
+      "family": "Inter",
+      "fallback": "IBM Plex Sans",
+      "description": "Neutral, excellent legibility at small sizes with wide Indian language script support"
+    },
+    "headings": {
+      "family": "Poppins",
+      "fallback": "Sora",
+      "description": "Slightly rounded and friendly - softens the clinical feel without losing authority"
+    },
+    "vitals": {
+      "family": "IBM Plex Mono",
+      "fallback": "Geist Mono",
+      "description": "Tabular figures align cleanly in clinical reports, charts, and data displays"
+    },
+    "regional": {
+      "family": "Noto Sans (Devanagari/Telugu/etc.)",
+      "description": "System fallback for multi-lingual labels (Hindi/Telugu)"
+    }
+  },
+  "typeScale": {
+    "display": {
+      "size": "32px-40px",
+      "weight": "600 (Semi-Bold)",
+      "letterSpacing": "-0.02em"
+    },
+    "heading": {
+      "size": "20px-24px",
+      "weight": "600 (Semi-Bold)",
+      "letterSpacing": "-0.015em"
+    },
+    "body": {
+      "size": "14px",
+      "weight": "400 (Regular)",
+      "letterSpacing": "normal",
+      "usage": "Carries 90% of the user interface"
+    },
+    "caption": {
+      "size": "12px",
+      "weight": "500 (Medium)",
+      "transform": "uppercase",
+      "letterSpacing": "0.04em"
+    }
+  },
+  "colors": {
+    "primary": {
+      "deepTealBlue": "#0A6C8C",
+      "skyBlueAccent": "#3FA9DC",
+      "deepNavy": "#0B2545"
+    },
+    "semantic": {
+      "critical": "#D64545",
+      "warning": "#E8A33D",
+      "normal": "#3FA34D",
+      "info": "#3B82C4"
+    },
+    "neutrals": {
+      "bgLight": "#F7F9FC",
+      "bgDark": "#0F1720",
+      "cardLight": "#FFFFFF",
+      "cardDark": "#161E2B",
+      "border": "#E2E8F0",
+      "textPrimary": "#1A202C",
+      "textSecondary": "#5A6B7B"
+    },
+    "accents": {
+      "softMint": "#0F7B6E",
+      "coral": "#F2735C"
+    }
+  }
+}

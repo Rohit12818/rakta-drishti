@@ -1,0 +1,86 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // 1. Global Safety Net (Default Deny Catch-All)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+    
+    // Reusable Global Helpers
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.get('email', '').lower() != 'asha.demo@raktadrishti.org';
+    }
+    
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    
+    function incoming() {
+      return request.resource.data;
+    }
+    
+    function existing() {
+      return resource.data;
+    }
+    
+    // 2. Strict Entity & Field-level Validation Helper
+    function isValidScreening(data) {
+      return data.patientId is string 
+          && data.patientId.size() > 0 
+          && data.patientId.size() <= 128
+          && data.ashaId == request.auth.uid
+          && data.imageBase64 is string 
+          && data.imageBase64.size() <= 1500000
+          && data.disposition in ['pending_phc_visit', 'routine_completed']
+          && (!('patientAge' in data) || data.patientAge == null || (data.patientAge is int && data.patientAge >= 0 && data.patientAge <= 125))
+          && (!('patientGender' in data) || data.patientGender == null || (data.patientGender is string && data.patientGender in ['Male', 'Female', 'Other']))
+          && (!('notes' in data) || (data.notes is string && data.notes.size() <= 2000))
+          && data.result is map
+          && data.result.assessment is string
+          && data.result.assessment.size() <= 200
+          && data.result.conjunctiva_color is string
+          && data.result.conjunctiva_color.size() <= 100
+          && data.result.pallor_present is bool
+          && data.result.anaemia_risk_category in ['low', 'moderate', 'high']
+          && data.result.confidence in ['low', 'medium', 'high']
+          && data.result.recommendation is string
+          && data.result.recommendation.size() <= 1000
+          && data.result.disclaimer is string
+          && data.result.disclaimer.size() <= 1000;
+    }
+
+    match /screenings/{screeningId} {
+      // Allow getting individual documents only if they belong to the signed-in ASHA worker
+      allow get: if isSignedIn() 
+                  && isValidId(screeningId)
+                  && existing().ashaId == request.auth.uid;
+      
+      // Enforce query security constraint on the rules side: client must query by owner ID
+      allow list: if isSignedIn() 
+                  && resource.data.ashaId == request.auth.uid;
+      
+      // Validate complete record layout at creation
+      allow create: if isSignedIn()
+                   && isValidId(screeningId)
+                   && isValidScreening(incoming())
+                   && incoming().timestamp == request.time;
+                    
+      // Restrict update properties to safe operations (e.g. updating follow-up disposition and notes only)
+      allow update: if isSignedIn()
+                   && isValidId(screeningId)
+                   && isValidScreening(incoming())
+                   && incoming().timestamp == existing().timestamp
+                   && incoming().ashaId == existing().ashaId
+                   && incoming().patientId == existing().patientId
+                   && incoming().imageBase64 == existing().imageBase64
+                   && incoming().result == existing().result
+                   && (incoming().diff(existing()).affectedKeys().hasOnly(['disposition', 'notes']));
+                   
+      // Allow ASHA workers to delete their own screening logs if needed (or keep private)
+      allow delete: if isSignedIn() 
+                   && isValidId(screeningId)
+                   && existing().ashaId == request.auth.uid;
+    }
+  }
+}

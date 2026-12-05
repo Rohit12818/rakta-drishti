@@ -1,0 +1,75 @@
+{
+  "entities": {
+    "Screening": {
+      "title": "Screening",
+      "description": "An anaemia screening record generated from conjunctiva image analysis",
+      "type": "object",
+      "properties": {
+        "patientId": {
+          "type": "string",
+          "description": "Anonymized unique ID of the patient"
+        },
+        "ashaId": {
+          "type": "string",
+          "description": "User ID of the ASHA worker who performed the screening"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The server timestamp when the screening was recorded"
+        },
+        "imageBase64": {
+          "type": "string",
+          "description": "Optimized base64 encoded image of the patient's inner eyelid"
+        },
+        "patientAge": {
+          "type": "integer",
+          "description": "Optional patient age"
+        },
+        "patientGender": {
+          "type": "string",
+          "enum": ["Male", "Female", "Other"],
+          "description": "Optional patient gender"
+        },
+        "result": {
+          "type": "object",
+          "description": "Analysis result output returned by Gemini",
+          "properties": {
+            "assessment": { "type": "string" },
+            "conjunctiva_color": { "type": "string" },
+            "pallor_present": { "type": "boolean" },
+            "anaemia_risk_category": { "type": "string" },
+            "confidence": { "type": "string" },
+            "recommendation": { "type": "string" },
+            "disclaimer": { "type": "string" }
+          },
+          "required": [
+            "assessment",
+            "conjunctiva_color",
+            "pallor_present",
+            "anaemia_risk_category",
+            "confidence",
+            "recommendation",
+            "disclaimer"
+          ]
+        },
+        "disposition": {
+          "type": "string",
+          "enum": ["pending_phc_visit", "routine_completed"],
+          "description": "Current tracking status of the patient follow-up"
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional notes taken by the ASHA worker"
+        }
+      },
+      "required": ["patientId", "ashaId", "timestamp", "imageBase64", "result", "disposition"]
+    }
+  },
+  "firestore": {
+    "/screenings/{screeningId}": {
+      "schema": "Screening",
+      "description": "Anaemia screening documents created and owned by ASHA workers"
+    }
+  }
+}

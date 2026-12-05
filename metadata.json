@@ -1,0 +1,6 @@
+{
+  "name": "Rakta Drishti",
+  "description": "Preliminary non-invasive anaemia risk screening tool for community health workers (ASHA) using conjunctiva photos and Google Gemini-3.5-Flash.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
